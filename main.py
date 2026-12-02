@@ -71,7 +71,7 @@ def F(b,sd,dp,al,be,pl,qu,sc,mt):
   if not cp:return e(b,sd,sc,mt)
   mv=cp;dp=0
  ky=(b,sd,qu)
- tm=(y:=T.get(ky)) and y[3]
+ y=T.get(ky);tm=y and y[3]
  if y and y[0]>=dp:
   if y[1]==0:return y[2]
   if y[1]==1 and y[2]>al:al=y[2]
@@ -84,9 +84,8 @@ def F(b,sd,dp,al,be,pl,qu,sc,mt):
   if v>bs:bs=v;bmv=m
   if v>a:a=v
   if a>=be:break
- fl=2 if bs<=al else 1 if bs>=be else 0
  if len(T)>200000:T.clear()
- T[ky]=(dp,fl,bs,bmv)
+ T[ky]=(dp,2 if bs<=al else 1 if bs>=be else 0,bs,bmv)
  return bs
 MT=(100,K,-100,-K)
 def G(b,sd,qu):
