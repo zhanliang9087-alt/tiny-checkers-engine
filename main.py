@@ -1,38 +1,31 @@
 import json,os,urllib.request as u
 S=[[(r+a)*4+(f+b)//2 if 0<=r+a<8 and 0<=f+b<8 else -1 for a in(1,-1)for b in(1,-1)] for q in range(32) for r,f in [(q//4,q%4*2+q//4%2)]]
 CB=0xF0000000;CW=15
-Q=[1<<i for i in range(32)]
-PM=[0]*32;PK=[0]*32
-for s in range(32):
- r,f=s//4,s%4*2+s//4%2
- PM[s]=r*(r+1)//2*(r<7)+4*(1<r<6 and 1<f<6)-2*(f in(0,7))+(r<1)*(6*(f in(2,6))+3*(f==4))
- PK[s]=3*(min(f,7-f)+min(r,7-r))-6
+PM=(-2,6,3,6,1,1,1,-1,1,7,7,3,6,10,10,4,8,14,14,10,15,19,19,13,19,21,21,21,0,0,0,-2)
+PK=(-6,0,3,-3,0,6,3,-3,0,6,9,3,6,12,9,3,3,9,12,6,3,9,6,0,-3,3,6,0,-3,3,0,-6)
 V=[[100+PM[s],175+PK[s],-100-PM[31-s],-175-PK[31-s]] for s in range(32)]
-MT=[100,175,100,175]
 C=lambda x:x.bit_count()
-MATE=10**5
-N=0;BD=7000
-TT={}
-class Ab(Exception):pass
+M=10**5;N=0;BD=18000;K=[0]*81;TT={}
+Ab=StopIteration
 def p(s):
- a=s.split()
+ b,w,q=s.split()
  R=[0]*4
- for i,c in enumerate(a[0]):
+ for i,c in enumerate(b):
   if c>'.':R['bBwW'.index(c)]|=1<<i
- return(*R,a[1]!='b',int(a[2]))
-def J(sq,kg,f,l,oc,th,tk,cr,out):
+ return(*R,w>'b',int(q))
+def J(sq,kg,f,l,oc,th,tk,cr,o):
  a=False
  for d in range(f,l+1):
   m=S[sq][d]
-  if m<0 or th&Q[m]==0:continue
+  if m<0 or th&1<<m==0:continue
   t=S[m][d]
-  if t<0 or oc&Q[t]:continue
+  if t<0 or oc&1<<t:continue
   a=True
-  y=tk|Q[m]
-  if not kg and cr&Q[t]:
-   if (t,y) not in out:out.append((t,y))
-  else:J(t,kg,f,l,oc&~Q[m],th&~Q[m],y,cr,out)
- if not a and tk and (sq,tk) not in out:out.append((sq,tk))
+  y=tk|1<<m
+  if not kg and cr&1<<t:
+   if (t,y) not in o:o.append((t,y))
+  else:J(t,kg,f,l,oc&~(1<<m),th&~(1<<m),y,cr,o)
+ if not a and tk and (sq,tk) not in o:o.append((sq,tk))
 def g(B,sd):
  o=sd*2;e=2-o
  um,uk=B[o],B[o+1]
@@ -45,12 +38,12 @@ def g(B,sd):
  pp=um|uk
  while pp:
   sq=(pp&-pp).bit_length()-1;pp&=pp-1
-  kg=bool(uk&Q[sq])
+  kg=bool(uk&1<<sq)
   f,l=(0,3) if kg else fw
-  out=[]
-  J(sq,kg,f,l,oc&~Q[sq],th,0,cr,out)
-  cp+=[(sq,t,tk) for t,tk in out]
-  ms+=[(sq,t,0) for d in range(f,l+1) for t in[S[sq][d]] if t>=0 and oc&Q[t]==0]
+  o=[]
+  J(sq,kg,f,l,oc&~(1<<sq),th,0,cr,o)
+  cp+=[(sq,t,tk) for t,tk in o]
+  ms+=[(sq,t,0) for d in range(f,l+1) for t in[S[sq][d]] if t>=0 and oc&1<<t==0]
  return cp or ms
 def mk(B,sd,mv,s,m):
  f,t,c=mv
@@ -58,43 +51,36 @@ def mk(B,sd,mv,s,m):
  w=1-sd*2
  um,uk=B[o],B[o+1]
  em,ek=B[e],B[e+1]
- kg=bool(uk&Q[f])
- nm,nk=um&~Q[f],uk&~Q[f]
+ kg=bool(uk&1<<f)
+ nm,nk=um&~(1<<f),uk&~(1<<f)
  x=c
  E=[em,ek]
  while x:
   q=(x&-x).bit_length()-1;x&=x-1
-  h=E[0]&Q[q]==0
-  E[h]&=~Q[q]
+  h=E[0]&1<<q==0
+  E[h]&=~(1<<q)
   m+=(100+75*h)*w;s-=V[q][e+h]
  em,ek=E
  s-=V[f][o+kg]
- z=kg or (CB,CW)[sd]&Q[t]!=0
- if z:nk|=Q[t]
- else:nm|=Q[t]
+ z=kg or (CB,CW)[sd]&1<<t!=0
+ if z:nk|=1<<t
+ else:nm|=1<<t
  s+=V[t][o+z]
  if z and not kg:m+=75*w
  return (nm,nk,em,ek) if sd==0 else (em,ek,nm,nk),s,m
 def ev(B,sd,s,m):
- v=s+m*(24-sum(map(int.bit_count,B)))//96
+ v=s+m*(24-sum(map(C,B)))//64
  return v*(1-sd*2)
-def cv(B,mv):
- v=0
- c=mv[2]
- while c:
-  q=(c&-c).bit_length()-1;c&=c-1
-  v+=100+75*((B[1]|B[3])>>q&1)
- return v
 def sr(B,sd,dep,a,be,pl,q,s,m):
  global N
  N+=1
  if N>BD:raise Ab()
  if q>=40:return 0
  ms=g(B,sd)
- if not ms:return -MATE+pl
+ if not ms:return -M+pl
  if dep<=0:
-  cp=[x for x in ms if x[2]]
-  if not cp or pl>80:return ev(B,sd,s,m)
+  cp=[x for x in ms if x[2] or (CB,CW)[sd]&1<<x[1]]
+  if not cp or pl>80:return ev(B,sd,s,m)+2*len(ms)
   ms=cp
  ky=B+(sd,q)
  z=TT.get(ky)
@@ -106,38 +92,41 @@ def sr(B,sd,dep,a,be,pl,q,s,m):
   elif fl==2:be=min(be,v)
   if a>=be:return v
  oa,ob=a,be
- ms.sort(key=lambda x:(0 if tm==x else 1,-cv(B,x)))
- bs=-MATE-1
+ ms.sort(key=lambda x:((tm!=x)*(1+(K[pl]!=x)),-x[2].bit_count()))
+ bs=-M-1
  bm=ms[0]
  for mv in ms:
   nb,ns,nm=mk(B,sd,mv,s,m)
   nq=0 if mv[2] else q+1
-  v=-sr(nb,1-sd,dep-1,-be,-a,pl+1,nq,ns,nm)
+  w=(-be,-a)if mv is bm else(-a-1,-a)
+  v=-sr(nb,1-sd,dep-1,*w,pl+1,nq,ns,nm)
+  if a<v<be and mv is not bm:v=-sr(nb,1-sd,dep-1,-be,-a,pl+1,nq,ns,nm)
   if v>bs:bs=v;bm=mv
-  if v>a:a=v
-  if a>=be:break
+  a=max(a,v)
+  if a>=be:
+   if not mv[2]:K[pl]=mv
+   break
  fl=2 if bs<=oa else 1 if bs>=ob else 0
  TT[ky]=(dep,fl,bs,bm)
  return bs
 def G(B,sd,q):
- global N,BD
- BD=7000
- s=sum(V[x][j] for j,y in enumerate(B) for x in range(32) if y>>x&1)
+ global N
+ s=sum(V[x][j] for j in range(4)for x in range(32)if B[j]>>x&1)
  m=100*(C(B[0])-C(B[2]))+175*(C(B[1])-C(B[3]))
  ms=g(B,sd)
  if not ms:return None
  if len(ms)==1:return ms[0]
- ms.sort(key=lambda x:-cv(B,x))
+ ms.sort(key=lambda x:-x[2].bit_count())
  bs=ms[0]
- for dep in range(1,15):
-  N=0
+ N=0
+ for dep in range(14):
   cb=bs
-  cw=A=-MATE-1
+  cw=A=-M-1
   try:
    for mv in ms:
     nb,ns,nm=mk(B,sd,mv,s,m)
     nq=0 if mv[2] else q+1
-    v=-sr(nb,1-sd,dep-1,-MATE-1,-A,1,nq,ns,nm)
+    v=-sr(nb,1-sd,dep,-M-1,-A,1,nq,ns,nm)
     if v>cw:cw=v;cb=mv
     if v>A:A=v
   except Ab:break
@@ -163,8 +152,5 @@ if __name__=="__main__":
    B=p(gm["position"])
    mv=G(B[:4],B[4],B[5])
    L=gm["legal_moves"]
-   s=L[0]
-   if mv:
-    for m in L:
-     if k(m)==mv:s=m;break
+   s=next((m for m in L if mv and k(m)==mv),L[0])
    gm=post("/move",{"game":gm["game"],"move":s})
