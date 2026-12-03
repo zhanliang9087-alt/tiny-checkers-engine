@@ -10,7 +10,7 @@ for s in range(32):
 M=tuple(3*(s>>2)+4-6*((s&3)%3==0)+6*(s<4)for s in range(32))
 V=tuple(4*((s&3)%3>0)+3*(2<s>>2<5)for s in range(32))
 class X(Exception):pass
-N=0;B=10000;T={};H=[0]*1024;L=[]
+N=0;B=10500;T={};H=[0]*1024;L=[]
 def E(b):
  s=0
  for j in range(4):
