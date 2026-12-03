@@ -7,8 +7,8 @@ def W(p,b):
 S=[]
 for s in range(32):
  r=s>>2;S.append(tuple(s+o if 0<=s+o<32 and(s+o>>2)-r in(1,-1)else -1 for o in((4,3,-4,-5)if r%2==0 else(5,4,-3,-4))))
-M=tuple(3*(s>>2)+4-6*((s&3)%3==0)+6*(s<4)for s in range(32))
-V=tuple(4*((s&3)%3>0)+3*(2<s>>2<5)for s in range(32))
+M=tuple(3*(s>>2)+5-7*((s&3)%3==0)+5*(s<4)for s in range(32))
+V=tuple(4*((s&3)%3>0)+2*(2<s>>2<5)for s in range(32))
 class X(Exception):pass
 N=0;B=10500;T={};H=[0]*1024;L=[]
 def E(b):
@@ -17,7 +17,7 @@ def E(b):
   x=b[j]
   while x:
    q=(x&-x).bit_length()-1;x&=x-1
-   s+=100+M[q]if j==0 else 180+V[q]if j==1 else-100-M[31-q]if j==2 else-180-V[31-q]
+   s+=100+M[q]if j==0 else 170+V[q]if j==1 else-100-M[31-q]if j==2 else-170-V[31-q]
  return s+(s*(24-(b[0]|b[1]|b[2]|b[3]).bit_count())>>7)
 def G(b,s):
  if s==0:me=b[0]|b[1];op=b[2]|b[3];kb=b[1]
