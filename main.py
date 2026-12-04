@@ -14,7 +14,7 @@ class G:
    x=b
    while x:
     y=x&-x;t=y.bit_length()-1;x^=y;z=t if d>0 else t^31
-    if s.k>>t&1:m+=170*d;v+=B[z]*d
+    if s.k>>t&1:m+=168*d;v+=B[z]*d
     else:m+=100*d;v+=A[z]*d
   n=(s.P[0]|s.P[1]).bit_count();m+=int(m*(24-n)/96)
   return (m+v)*(1-2*s.sd)
